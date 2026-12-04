@@ -58,9 +58,9 @@ private const val MARGIN_BOTTOM = 28f
 
 private const val PAD_X = 24f
 private const val PAD_Y = 10f
-private const val MAX_WIDTH = 900
+private const val MAX_WIDTH = 1350
 
-private val NAME_SIZE = 52.sp
+private val NAME_SIZE = 78.sp
 private val INK = Color(0xFFEEE3CF)
 private val SCRIM = Color(0xA61A1611)
 
@@ -86,7 +86,7 @@ private fun DrawScope.drawNameLabel(name: String, measurer: TextMeasurer, fontFa
             color = SCRIM,
             topLeft = Offset(left, top),
             size = Size(width, height),
-            cornerRadius = CornerRadius(8f),
+            cornerRadius = CornerRadius(12f),
         )
         drawText(layout, topLeft = Offset(left + PAD_X, top + PAD_Y))
     }

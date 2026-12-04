@@ -8,6 +8,11 @@ coarser than what follows.
 
 ---
 
+## 0.11.1
+
+- The name label's text is 1.5 times larger (52 to 78). Its padding and margins are unchanged,
+  so the box grows a little less than 1.5 times.
+
 ## 0.11.0 — Name label
 
 - **`name_label: true`** in `Campagne.md` shows the name of a presented note in the bottom-right
