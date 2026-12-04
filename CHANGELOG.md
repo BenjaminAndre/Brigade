@@ -8,6 +8,16 @@ coarser than what follows.
 
 ---
 
+## 0.11.0 — Name label
+
+- **`name_label: true`** in `Campagne.md` shows the name of a presented note in the bottom-right
+  corner of the players' screen, drawn in Ma Shan Zheng (SIL OFL). Only the name, which is the
+  note's filename. Off by default, so no existing campaign changes.
+- Shown for a note whether or not it links a picture. Hidden on INFO, and for a raw image,
+  which has no note behind it.
+- The label is not part of the picture, so turning it on never dissolves the scene.
+- The font's licence text is in `app/src/main/assets/licenses/ma_shan_zheng_OFL.txt`.
+
 ## 0.10.0 — Blood timer
 
 - **A third timer style, `blood`**, for the Mörk Borg one-shots:

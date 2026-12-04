@@ -130,6 +130,15 @@ class PresentationStore(
         it.copy(scene = it.scene.copy(info = panel, infoBackground = background))
     }
 
+    /**
+     * Turns the players' name label on or off. Loaded from `Campagne.md` with the rest of the
+     * campaign configuration, so, like [setInfo], it is not a GM action and never dissolves
+     * the picture: the label is not part of the frame.
+     */
+    fun setNameLabels(on: Boolean) = change {
+        it.copy(scene = it.scene.copy(nameLabels = on))
+    }
+
     override fun startTimer(minutes: Int) = change {
         it.copy(scene = it.scene.copy(overlay = TimerOverlay.ofMinutes(minutes, nowNanos())))
     }

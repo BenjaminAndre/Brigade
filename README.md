@@ -161,6 +161,10 @@ Tout ce qui suit l'en-tête est à toi. Brigade ne le lit pas.
   written out in French with its weekday.
 - **`show_lunar_state`** — draws the moon in its phase for `date`.
 - **`background`** — an image behind the panel, relative to the campaign root.
+- **`timer`** — `incense`, `neon` or `blood`. No key, or an unknown name, keeps the incense stick.
+- **`name_label`** — `true` shows the name of a presented note in the bottom-right corner of
+  the players' screen, in a brush face. Off by default. Only the name: the date, element and
+  faction stay on your screen.
 
 Re-read when the folder is opened, when Brigade returns to the foreground, on **Actualiser**,
 and on every INFO press. A missing or malformed file is normal and simply means the defaults

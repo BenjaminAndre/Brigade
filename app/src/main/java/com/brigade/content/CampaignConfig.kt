@@ -16,6 +16,8 @@ data class CampaignConfig(
     val transition: String? = null,
     /** The `timer:` key, unvalidated. `TimerStyle.byName` decides what it means. */
     val timer: String? = null,
+    /** The `name_label:` key: whether a presented note's name is shown on the players' screen. */
+    val nameLabel: Boolean = false,
     val info: CampaignInfoConfig? = null,
 ) {
     companion object {

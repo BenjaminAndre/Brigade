@@ -192,4 +192,12 @@ class CampaignFileTest {
         assertEquals(1, config.info?.entries?.size)
         assertEquals("Lieu", config.info?.entries?.first()?.key)
     }
+
+    /** Off unless the campaign asks for it, so existing campaigns look exactly as before. */
+    @Test
+    fun `the name label is off unless name_label is true`() {
+        assertFalse(CampaignFile.parse("---\nbrigade:\n  transition: cut\n---\n").nameLabel)
+        assertFalse(CampaignFile.parse("---\nbrigade:\n  name_label: false\n---\n").nameLabel)
+        assertTrue(CampaignFile.parse("---\nbrigade:\n  name_label: true\n---\n").nameLabel)
+    }
 }

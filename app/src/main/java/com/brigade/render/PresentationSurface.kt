@@ -115,6 +115,13 @@ fun PresentationSurface(
                 TimerStyle.Blood -> BloodTimer(overlay, Modifier.matchParentSize())
             }
         }
+
+        // The name of a presented note, in the bottom-right corner. Drawn last, so it is on top
+        // of the timer. Derived from the scene, so both windows show the same name at the same
+        // moment, and it is absent on INFO and on raw images.
+        state.scene.nameLabel()?.let { name ->
+            NameLabel(name, Modifier.matchParentSize())
+        }
     }
 }
 

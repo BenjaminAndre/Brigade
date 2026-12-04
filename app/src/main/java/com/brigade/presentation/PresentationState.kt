@@ -90,7 +90,24 @@ data class Scene(
      * it, so it cannot change what the players see.
      */
     val origin: ContentPath? = null,
-)
+
+    /**
+     * Whether a presented note's name is drawn on the players' screen. Set from the campaign's
+     * `name_label:` key; off unless the campaign asks for it.
+     */
+    val nameLabels: Boolean = false,
+) {
+    /**
+     * The name the players see in the bottom-right corner, or null when none is shown.
+     *
+     * Only a note's name, and only while the note itself is up: INFO covers the picture, and a
+     * raw image has no note to name. This is the one deliberate exception to the rule that the
+     * GM's note bar never reaches the players — a name is campaign content, the filename, not
+     * the bar's date, element or faction. [note] itself still never reaches the frame.
+     */
+    fun nameLabel(): String? =
+        note?.name?.takeIf { nameLabels && mode == SceneMode.Visual }
+}
 
 /**
  * The single source of truth for what the players can see.
