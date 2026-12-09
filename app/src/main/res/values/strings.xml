@@ -30,6 +30,7 @@
     <string name="action_clear_slot">Vider l\'emplacement</string>
     <string name="action_close">Fermer</string>
     <string name="action_history">Historique</string>
+    <string name="action_relations">Relations</string>
 
     <!-- Player preview -->
     <string name="preview_no_display">Aucun écran joueur</string>

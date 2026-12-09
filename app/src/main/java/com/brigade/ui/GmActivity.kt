@@ -154,6 +154,7 @@ class GmActivity : ComponentActivity() {
                         },
                         onEnterFolder = gmViewModel::enter,
                         onShowNow = { item -> graph.showNow(item, browsing.folderPath) },
+                        onShowRelations = { item -> graph.showRelations(item) },
                         onAssign = { slot, item ->
                             graph.assignSlot(slot, item, browsing.folderNames)
                         },
@@ -165,6 +166,7 @@ class GmActivity : ComponentActivity() {
                         onClearTimer = graph::clearTimer,
                         onPanZoom = graph::panZoom,
                         onResetViewport = graph::resetViewport,
+                        onRelationCard = { relation -> graph.showRelationCard(relation) },
                         timerStyle = timerStyle,
                         modifier = Modifier
                             .fillMaxSize()

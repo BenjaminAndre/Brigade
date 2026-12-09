@@ -50,6 +50,7 @@ object JournalCodec {
                 is Panel.Image -> listOf(KIND_IMAGE, panel.path.value)
                 Panel.Info -> listOf(KIND_INFO)
                 Panel.Black -> listOf(KIND_BLACK)
+                is Panel.Graph -> listOf(KIND_GRAPH, panel.centre)
             }
         }
         if (fields.any { it.contains(SEPARATOR) || it.contains('\n') || it.contains('\r') }) return null
@@ -71,6 +72,7 @@ object JournalCodec {
             KIND_END -> JournalEntry.Ended(at)
             KIND_INFO -> JournalEntry.Shown(at, Panel.Info)
             KIND_BLACK -> JournalEntry.Shown(at, Panel.Black)
+            KIND_GRAPH -> fields.getOrNull(2)?.takeIf { it.isNotEmpty() }?.let { JournalEntry.Shown(at, Panel.Graph(it)) }
             KIND_NOTE -> path?.let { JournalEntry.Shown(at, Panel.Note(it)) }
             KIND_IMAGE -> path?.let { JournalEntry.Shown(at, Panel.Image(it)) }
             else -> null
@@ -83,5 +85,6 @@ object JournalCodec {
     private const val KIND_IMAGE = "image"
     private const val KIND_INFO = "info"
     private const val KIND_BLACK = "black"
+    private const val KIND_GRAPH = "graph"
     private const val KIND_END = "end"
 }

@@ -237,12 +237,12 @@ GM Activity launches onto it, so "external" and "player" are not the same thing.
 - No `<uses-permission>` in the manifest. SAF grants are not permissions and there is no
   network. The empty list is a feature.
 - No user-facing string literal in Kotlin. Everything through `stringResource` (§21).
-- The player surface renders no *application* text. Its blank state is pure black. The one
-  exceptions are the campaign info panel and, since v0.12, the footer of a presented note
-  (§21.2). Both are campaign content, laid out at a fixed virtual resolution and uniformly
-  scaled, so the preview and the player window break lines in identical places. The name
-  comes from `Scene.nameFooter()`, never from `Scene.note` directly, so the GM bar's other
-  fields cannot reach the frame through it.
+- The player surface renders no *application* text. Its blank state is pure black. The
+  exceptions are campaign content (§21.2): the campaign info panel, the footer of a presented
+  note, the text of a tapped relation, and the relations graph. Each is laid out at a fixed
+  virtual resolution and uniformly scaled, so the preview and the player window break lines in
+  identical places. The footer comes from `Scene.nameFooter()`, never from `Scene.note`
+  directly, so the GM bar's other fields cannot reach the frame through it.
 - `content/saf/DocumentTreeSource` is the only file that knows `DocumentsContract`
   exists, and every `ContentId` is a *document* URI built using the tree — never the raw
   tree URI, which has no document-id segment.

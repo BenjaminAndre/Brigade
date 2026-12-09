@@ -2,6 +2,8 @@ package com.brigade.presentation
 
 import com.brigade.content.ContentId
 import com.brigade.content.ContentPath
+import com.brigade.content.Relation
+import com.brigade.content.RelationGraph
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -105,6 +107,7 @@ class PresentationStore(
         it.copy(
             scene = it.scene.copy(
                 mode = SceneMode.Visual,
+                relationCard = null,
                 // Every recall comes up whole. A zoom belongs to the moment the GM pointed at
                 // something, not to the picture — carried over, it would frame the next image
                 // on a corner chosen for a different one.
@@ -152,9 +155,29 @@ class PresentationStore(
 
     override fun clearTimer() = change { it.copy(scene = it.scene.copy(overlay = null)) }
 
+    /**
+     * Shows the relations graph, as a third mode beside the picture and INFO. Like INFO, it leaves
+     * the live slot alone, so the picture is one tap away again.
+     */
+    fun showGraph(graph: RelationGraph) = change {
+        it.copy(scene = it.scene.copy(mode = SceneMode.Graph, graph = graph, relationCard = null))
+    }
+
+    /**
+     * Shows a public relation's text on both screens, or clears it when [relation] is null.
+     *
+     * A secret relation is refused here, so it can never reach the players' state. The GM's
+     * preview shows a secret one separately, and only on the GM's side.
+     */
+    fun showRelationCard(relation: Relation?) = change {
+        val public = relation?.takeUnless { it.secret }
+        if (public == null && it.scene.relationCard == null) return@change it
+        it.copy(scene = it.scene.copy(relationCard = public))
+    }
+
     override fun setInfoMode(on: Boolean) = change {
         it.copy(
-            scene = it.scene.copy(mode = if (on) SceneMode.Info else SceneMode.Visual),
+            scene = it.scene.copy(mode = if (on) SceneMode.Info else SceneMode.Visual, relationCard = null),
             // Deliberately does NOT clear liveSlot, so "INFO then back returns to the same
             // slot" comes free. The control bar's highlight is computed from state, so
             // nothing lights up wrongly meanwhile.

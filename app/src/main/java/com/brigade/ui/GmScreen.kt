@@ -64,6 +64,7 @@ fun GmScreen(
     loadOracleEntries: suspend (ContentItem) -> List<String>,
     onEnterFolder: (ContentItem) -> Unit,
     onShowNow: (ContentItem) -> Unit,
+    onShowRelations: (ContentItem) -> Unit,
     onAssign: (SlotId, ContentItem) -> Unit,
     onRecall: (SlotId) -> Unit,
     onClearSlot: (SlotId) -> Unit,
@@ -73,6 +74,7 @@ fun GmScreen(
     onClearTimer: () -> Unit,
     onPanZoom: (ViewportGesture) -> Unit,
     onResetViewport: () -> Unit,
+    onRelationCard: (com.brigade.content.Relation?) -> Unit,
     timerStyle: TimerStyle,
     modifier: Modifier = Modifier,
 ) {
@@ -179,6 +181,7 @@ fun GmScreen(
                         campaignDateIso = campaignDateIso,
                         onPanZoom = onPanZoom,
                         onResetViewport = onResetViewport,
+                        onRelationCard = onRelationCard,
                         timerStyle = timerStyle,
                         modifier = Modifier
                             .weight(0.38f)
@@ -208,6 +211,7 @@ fun GmScreen(
                         campaignDateIso = campaignDateIso,
                         onPanZoom = onPanZoom,
                         onResetViewport = onResetViewport,
+                        onRelationCard = onRelationCard,
                         timerStyle = timerStyle,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -268,6 +272,10 @@ fun GmScreen(
                 onShowNow(item)
                 pendingItem = null
             },
+            onShowRelations = {
+                onShowRelations(item)
+                pendingItem = null
+            },
             onAssign = { slot ->
                 onAssign(slot, item)
                 pendingItem = null
@@ -296,6 +304,7 @@ private fun PreviewWithNoteBar(
     campaignDateIso: String?,
     onPanZoom: (ViewportGesture) -> Unit,
     onResetViewport: () -> Unit,
+    onRelationCard: (com.brigade.content.Relation?) -> Unit,
     timerStyle: TimerStyle,
     modifier: Modifier = Modifier,
 ) {
@@ -309,6 +318,7 @@ private fun PreviewWithNoteBar(
             model = imageModel,
             onPanZoom = onPanZoom,
             onResetViewport = onResetViewport,
+            onRelationCard = onRelationCard,
             timerStyle = timerStyle,
             modifier = Modifier.fillMaxWidth(),
         )

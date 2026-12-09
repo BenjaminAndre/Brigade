@@ -5,12 +5,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -22,39 +24,18 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.sp
 import com.brigade.R
-import com.brigade.content.RelationTag
+import com.brigade.content.Relation
 import com.brigade.presentation.NameFooter
 
 /**
- * The footer in the bottom-right corner: the note's character's relations to others, then the
- * character's own name, last and in white.
+ * A relation's text, shown above the footer when one of its names is tapped on the preview.
  *
- * Each relation is the other character's name in the colour of its tag. `+` is bold, `++` bold
- * and underlined. Brushed in Ma Shan Zheng (SIL OFL).
- *
- * ### Same rules on both screens
- *
- * Laid out once at a fixed virtual width and scaled uniformly, anchored to the bottom-right
- * corner, so the preview and the player window break and place the footer identically. The
- * exception is [secretAlpha]: the GM's preview draws secret relations faded, because the GM
- * already knows them. The players' footer never contains them (see [NameFooter]).
- *
- * ### Campaign content, not application text
- *
- * Names and the relations written in the note are campaign content, so §21.2 allows them.
+ * @param alpha 1 for a public relation. A secret one is shown on the GM's preview only, faded.
  */
-@Composable
-fun NameLabel(footer: NameFooter, secretAlpha: Float, modifier: Modifier = Modifier) {
-    val measurer = rememberPanelMeasurer()
-    // Font(...) is itself a composable that remembers its own load, so it is called here rather
-    // than inside a remember block, which is not a composable context.
-    val fontFamily = FontFamily(Font(R.font.ma_shan_zheng))
+data class RelationText(val relation: Relation, val alpha: Float = 1f)
 
-    Canvas(modifier) { drawFooter(footer, secretAlpha, measurer, fontFamily) }
-}
-
-/** The same virtual width the info panel uses, so the two read at the same scale. */
-private const val VIRTUAL_WIDTH = 1920f
+/** The width every overlay is laid out at, so the two windows read at the same scale. */
+internal const val VIRTUAL_WIDTH = 1920f
 
 private const val MARGIN_RIGHT = 40f
 
@@ -67,50 +48,138 @@ private const val MARGIN_BOTTOM = 28f
 private const val PAD_X = 24f
 private const val PAD_Y = 10f
 
+/** Between the footer and the card above it. */
+private const val CARD_GAP = 12f
+private const val CARD_PAD = 24f
+private const val CARD_TEXT_WIDTH = 900
+private const val CARD_TEXT_SPACING = 6f
+
 /** Wide enough for a long footer; the visible width of the screen less both margins. */
 private const val MAX_WIDTH = 1790
 
 private val NAME_SIZE = 78.sp
+private val CARD_NAME_SIZE = 52.sp
+private val CARD_TEXT_SIZE = 40.sp
 private val NAME_INK = Color(0xFFFFFFFF)
+private val CARD_INK = Color(0xFFEEE3CF)
 private val SCRIM = Color(0xA61A1611)
-
-/** The palette, as listed in the spec. Famille is sand, readable on the dark footer. */
-private fun RelationTag.colour(): Color = when (this) {
-    RelationTag.Amitie -> Color(0xFFB07CE8)
-    RelationTag.Redevable -> Color(0xFFF08CC0)
-    RelationTag.Rivalite -> Color(0xFF5EE0F0)
-    RelationTag.Mefiance -> Color(0xFF9A9A9A)
-    RelationTag.Allegeance -> Color(0xFF6AA6FF)
-    RelationTag.Ressentiment -> Color(0xFFEF5B52)
-    RelationTag.Famille -> Color(0xFFC2A16B)
-}
 
 private const val SEPARATOR = "   "
 
-private fun footerText(footer: NameFooter, secretAlpha: Float): AnnotatedString = buildAnnotatedString {
+/** One clickable name in the footer, in virtual units from the top-left of the overlay. */
+internal data class FooterItem(val relation: Relation?, val rect: Rect)
+
+/** Where the footer and its names sit. Shared by drawing and tap detection, so they agree. */
+internal class FooterGeometry(
+    val box: Rect,
+    val items: List<FooterItem>,
+    val layout: TextLayoutResult,
+)
+
+/**
+ * The footer's layout, computed once for a given surface height. The overlay is laid out at
+ * [VIRTUAL_WIDTH], so only the height varies with the window's shape.
+ */
+internal fun footerGeometry(
+    footer: NameFooter,
+    virtualHeight: Float,
+    measurer: TextMeasurer,
+    fontFamily: FontFamily,
+): FooterGeometry {
+    val ranges = mutableListOf<Pair<Relation?, IntRange>>()
+    val text = footerText(footer, ranges)
+    val layout = measurer.measure(
+        text = text,
+        style = TextStyle(fontSize = NAME_SIZE, fontFamily = fontFamily),
+        constraints = Constraints(maxWidth = MAX_WIDTH),
+    )
+
+    val width = layout.size.width + 2 * PAD_X
+    val height = layout.size.height + 2 * PAD_Y
+    val left = VIRTUAL_WIDTH - MARGIN_RIGHT - width
+    val top = virtualHeight - MARGIN_BOTTOM - height
+    val textLeft = left + PAD_X
+    val textTop = top + PAD_Y
+
+    val items = ranges.map { (relation, range) ->
+        val first = layout.getBoundingBox(range.first)
+        val last = layout.getBoundingBox(range.last)
+        FooterItem(
+            relation = relation,
+            rect = Rect(
+                left = textLeft + first.left,
+                top = textTop,
+                right = textLeft + last.right,
+                bottom = textTop + layout.size.height,
+            ),
+        )
+    }
+    return FooterGeometry(
+        box = Rect(left, top, left + width, top + height),
+        items = items,
+        layout = layout,
+    )
+}
+
+/** The footer's text, recording the character range each relation and the name occupy. */
+private fun footerText(
+    footer: NameFooter,
+    ranges: MutableList<Pair<Relation?, IntRange>>,
+): AnnotatedString = buildAnnotatedString {
     (footer.public + footer.secret).forEach { relation ->
-        val isSecret = relation.secret
         val base = relation.tag.colour()
+        val start = length
         pushStyle(
             SpanStyle(
-                color = if (isSecret) base.copy(alpha = secretAlpha) else base,
+                color = if (relation.secret) base.copy(alpha = SECRET_FOOTER_ALPHA) else base,
                 fontWeight = if (relation.weight >= 1) FontWeight.Bold else FontWeight.Normal,
                 textDecoration = if (relation.weight >= 2) TextDecoration.Underline else null,
             ),
         )
         append(relation.target)
         pop()
+        ranges += relation to (start until length)
         append(SEPARATOR)
     }
 
+    val nameStart = length
     pushStyle(SpanStyle(color = NAME_INK))
     append(footer.name)
     pop()
+    ranges += null to (nameStart until length)
 }
 
-private fun DrawScope.drawFooter(
-    footer: NameFooter,
-    secretAlpha: Float,
+/** How faded the GM's preview draws a secret relation's name in the footer. */
+internal const val SECRET_FOOTER_ALPHA = 0.7f
+
+/**
+ * The footer in the bottom-right corner, and the text of a tapped relation above it.
+ *
+ * ### Same rules on both screens
+ *
+ * Laid out at a fixed virtual width and scaled uniformly, anchored to the bottom-right corner, so
+ * the preview and the player window place everything identically. The card goes above the footer,
+ * or at the bottom right when there is no footer, as on the graph.
+ *
+ * Names and relation text are campaign content, so §21.2 allows them.
+ */
+@Composable
+fun FooterOverlay(
+    footer: NameFooter?,
+    card: RelationText?,
+    modifier: Modifier = Modifier,
+) {
+    val measurer = rememberPanelMeasurer()
+    // Font(...) is itself a composable that remembers its own load, so it is called here rather
+    // than inside a remember block, which is not a composable context.
+    val fontFamily = FontFamily(Font(R.font.ma_shan_zheng))
+
+    Canvas(modifier) { drawFooterOverlay(footer, card, measurer, fontFamily) }
+}
+
+private fun DrawScope.drawFooterOverlay(
+    footer: NameFooter?,
+    card: RelationText?,
     measurer: TextMeasurer,
     fontFamily: FontFamily,
 ) {
@@ -120,23 +189,71 @@ private fun DrawScope.drawFooter(
     withTransform({
         scale(uniformScale, uniformScale, pivot = Offset.Zero)
     }) {
-        val layout = measurer.measure(
-            text = footerText(footer, secretAlpha),
-            style = TextStyle(fontSize = NAME_SIZE, fontFamily = fontFamily),
-            constraints = Constraints(maxWidth = MAX_WIDTH),
-        )
+        val geometry = footer?.let { footerGeometry(it, virtualHeight, measurer, fontFamily) }
+        geometry?.let { drawFooterBox(it) }
 
-        val width = layout.size.width + 2 * PAD_X
-        val height = layout.size.height + 2 * PAD_Y
-        val left = VIRTUAL_WIDTH - MARGIN_RIGHT - width
-        val top = virtualHeight - MARGIN_BOTTOM - height
-
-        drawRoundRect(
-            color = SCRIM,
-            topLeft = Offset(left, top),
-            size = Size(width, height),
-            cornerRadius = CornerRadius(12f),
-        )
-        drawText(layout, topLeft = Offset(left + PAD_X, top + PAD_Y))
+        card?.let {
+            val anchorTop = geometry?.box?.top ?: (virtualHeight - MARGIN_BOTTOM)
+            drawRelationCard(it, anchorTop, measurer, fontFamily)
+        }
     }
+}
+
+private fun DrawScope.drawFooterBox(geometry: FooterGeometry) {
+    drawRoundRect(
+        color = SCRIM,
+        topLeft = geometry.box.topLeft,
+        size = geometry.box.size,
+        cornerRadius = CornerRadius(12f),
+    )
+    drawText(geometry.layout, topLeft = Offset(geometry.box.left + PAD_X, geometry.box.top + PAD_Y))
+}
+
+/**
+ * The tapped relation's text: the other character's name in its tag colour, then the words.
+ * Right-aligned to the footer, above [anchorTop].
+ */
+private fun DrawScope.drawRelationCard(
+    card: RelationText,
+    anchorTop: Float,
+    measurer: TextMeasurer,
+    fontFamily: FontFamily,
+) {
+    val relation = card.relation
+    val alpha = card.alpha
+    val nameLayout = measurer.measure(
+        text = relation.target,
+        style = TextStyle(
+            color = relation.tag.colour().copy(alpha = alpha),
+            fontSize = CARD_NAME_SIZE,
+            fontWeight = if (relation.weight >= 1) FontWeight.Bold else FontWeight.Normal,
+            textDecoration = if (relation.weight >= 2) TextDecoration.Underline else null,
+            fontFamily = fontFamily,
+        ),
+        constraints = Constraints(maxWidth = CARD_TEXT_WIDTH),
+    )
+    val wordsLayout = measurer.measure(
+        text = relation.text,
+        style = TextStyle(color = CARD_INK.copy(alpha = alpha), fontSize = CARD_TEXT_SIZE, fontFamily = fontFamily),
+        constraints = Constraints(maxWidth = CARD_TEXT_WIDTH),
+    )
+
+    val contentWidth = maxOf(nameLayout.size.width, wordsLayout.size.width).toFloat()
+    val contentHeight = nameLayout.size.height + CARD_TEXT_SPACING + wordsLayout.size.height
+    val width = contentWidth + 2 * CARD_PAD
+    val height = contentHeight + 2 * CARD_PAD
+    val right = VIRTUAL_WIDTH - MARGIN_RIGHT
+    val top = anchorTop - CARD_GAP - height
+
+    drawRoundRect(
+        color = SCRIM.copy(alpha = SCRIM.alpha * alpha),
+        topLeft = Offset(right - width, top),
+        size = Size(width, height),
+        cornerRadius = CornerRadius(12f),
+    )
+    drawText(nameLayout, topLeft = Offset(right - width + CARD_PAD, top + CARD_PAD))
+    drawText(
+        wordsLayout,
+        topLeft = Offset(right - width + CARD_PAD, top + CARD_PAD + nameLayout.size.height + CARD_TEXT_SPACING),
+    )
 }

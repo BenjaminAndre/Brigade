@@ -653,6 +653,7 @@ private fun longDate(day: LocalDate): String =
 private fun nameOf(panel: Panel): String = when (panel) {
     is Panel.Note -> panel.path.fileName.substringBeforeLast('.')
     is Panel.Image -> panel.path.fileName
+    is Panel.Graph -> panel.centre
     Panel.Info, Panel.Black -> ""
 }
 

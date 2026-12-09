@@ -3,6 +3,7 @@ package com.brigade.presentation
 import com.brigade.content.ContentId
 import com.brigade.content.Relation
 import com.brigade.content.ContentPath
+import com.brigade.content.RelationGraph
 
 /**
  * How a visual is fitted to the surface it is drawn on.
@@ -42,7 +43,7 @@ data class VisualPresentation(
 )
 
 /** Which composed component is on the surface. INFO replaces the image; it does not overlay it. */
-enum class SceneMode { Visual, Info }
+enum class SceneMode { Visual, Info, Graph }
 
 /**
  * What the session is currently about.
@@ -59,6 +60,15 @@ data class Scene(
     val mode: SceneMode = SceneMode.Visual,
     val visual: VisualPresentation = VisualPresentation(),
     val info: InfoPanel? = null,
+
+    /** The relations graph shown in [SceneMode.Graph], centred on one character. */
+    val graph: RelationGraph? = null,
+
+    /**
+     * A public relation's text, shown above the footer or on the graph, on both screens. Only a
+     * public relation ever goes here; the store refuses a secret one.
+     */
+    val relationCard: Relation? = null,
     val infoBackground: ContentId? = null,
 
     /**

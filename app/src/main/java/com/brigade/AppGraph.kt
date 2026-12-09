@@ -39,6 +39,7 @@ import com.brigade.presentation.SlotId
 import com.brigade.presentation.SnapshotStore
 import com.brigade.presentation.TimerStyle
 import com.brigade.presentation.TransitionSpec
+import com.brigade.content.RelationGraph
 import com.brigade.presentation.ViewportGesture
 import com.brigade.presentation.toSnapshot
 import com.brigade.presentation.toState
@@ -354,6 +355,24 @@ class AppGraph(private val app: Application) {
     suspend fun oracleEntries(table: ContentItem): List<String> =
         _repository.value?.readNote(table)?.listItems.orEmpty()
 
+    /** Shows a public relation's text on both screens, or clears it. Secret ones never come here. */
+    fun showRelationCard(relation: com.brigade.content.Relation?) = presentation.showRelationCard(relation)
+
+    /**
+     * Shows the whole relations graph, centred on [item]'s character — a third mode, like INFO.
+     *
+     * Built from every character's relations at the moment it is asked for, so an edit in
+     * Obsidian is in the next graph.
+     */
+    fun showRelations(item: ContentItem) {
+        appScope.launch {
+            val repository = _repository.value ?: return@launch
+            val notes = runCatching { repository.characterRelations() }.getOrElse { return@launch }
+            val centre = item.displayName.substringBeforeLast('.')
+            presentation.showGraph(RelationGraph.build(centre, notes))
+        }
+    }
+
     /** Hides a day from every Séances view, or shows it again. Saved in `.brigade/seances.json`. */
     suspend fun setDayHidden(day: LocalDate, hidden: Boolean) {
         val file = seancesFile ?: return
@@ -382,7 +401,7 @@ class AppGraph(private val app: Application) {
             ?.let { repository.readNote(it) }
             ?.let { repository.firstImage(it, panel.path.parent) }
             ?.id
-        Panel.Info, Panel.Black -> null
+        Panel.Info, Panel.Black, is Panel.Graph -> null
     }
 
     /**

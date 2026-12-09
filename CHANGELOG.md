@@ -8,6 +8,28 @@ coarser than what follows.
 
 ---
 
+## 0.13.1 — Relation text
+
+- Tapping a name in the footer shows that relation's text just above the footer, on both screens.
+  Tapping another name switches straight to it. Tapping anywhere else removes it.
+- On the graph, tapping an arrow shows its text, on both screens.
+- A secret relation's text shows only on your preview, faded. It never reaches the players'
+  screen.
+- A new picture, INFO or the graph clears any text showing.
+
+## 0.13.0 — Relations graph (first part)
+
+- **Show relations** in a character's item menu switches the players' screen to the whole
+  relations graph, centred on that character — a third mode, like INFO.
+- Arrows run from the character who feels the relation to the other one. Colours follow the
+  palette; `+` draws a thicker arrow, `++` thicker still.
+- Secret relations are never sent to the players. On your preview they are dashed and faded.
+- The graph is recorded in the session history as a graph, so the recap does not credit the note
+  that was on screen before it.
+
+Not yet: tapping a name in the footer to read its text, and tapping an arrow on the graph to
+read its text. Those come next.
+
 ## 0.12.0 — Relations footer
 
 The footer in the bottom-right corner now shows the presented character's relations.

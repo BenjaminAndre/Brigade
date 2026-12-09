@@ -26,6 +26,9 @@ sealed interface Panel {
     data object Info : Panel
 
     data object Black : Panel
+
+    /** The relations graph, centred on [centre]. Recorded so the recap does not credit the note beneath it. */
+    data class Graph(val centre: String) : Panel
 }
 
 /**
@@ -37,6 +40,7 @@ sealed interface Panel {
  */
 fun PresentationState.panel(): Panel? {
     if (scene.mode == SceneMode.Info) return Panel.Info
+    if (scene.mode == SceneMode.Graph) return scene.graph?.let { Panel.Graph(it.centre) } ?: Panel.Black
 
     val origin = scene.origin
     if (origin != null) {

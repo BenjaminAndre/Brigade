@@ -101,7 +101,7 @@ object Seances {
         val days = sortedMapOf<LocalDate, MutableMap<Panel, Long>>()
         showings.forEach { showing ->
             val panel = showing.panel.attributed(noteOf)
-            if (panel is Panel.Info || panel is Panel.Black) return@forEach
+            if (panel is Panel.Info || panel is Panel.Black || panel is Panel.Graph) return@forEach
             val day = days.getOrPut(dayOf(showing.startMillis, zone)) { LinkedHashMap() }
             day[panel] = (day[panel] ?: 0L) + showing.durationMillis
         }

@@ -17,7 +17,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,12 +37,20 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.brigade.R
 import com.brigade.display.PlayerDisplayStatus
+import com.brigade.content.Relation
 import com.brigade.presentation.Frame
+import com.brigade.presentation.SceneMode
 import com.brigade.presentation.PresentationState
 import com.brigade.presentation.TimerStyle
 import com.brigade.presentation.ViewportGesture
 import com.brigade.presentation.frame
 import com.brigade.render.PlayerImageModel
+import com.brigade.render.RelationText
+import com.brigade.render.SECRET_FOOTER_ALPHA
+import com.brigade.render.VIRTUAL_WIDTH
+import com.brigade.render.footerGeometry
+import com.brigade.render.graphEdgeAt
+import com.brigade.render.rememberPanelMeasurer
 import com.brigade.ui.theme.ImageCaptionScrim
 import com.brigade.ui.theme.OnImageCaption
 import com.brigade.render.PresentationSurface
@@ -85,11 +102,39 @@ fun PlayerPreviewPane(
     onPanZoom: (ViewportGesture) -> Unit,
     onResetViewport: () -> Unit,
     timerStyle: TimerStyle,
+    /** Shows or clears a public relation's text on both screens. Null clears it. */
+    onRelationCard: (Relation?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val aspect = when (status) {
         is PlayerDisplayStatus.Attached -> status.aspectRatio
         PlayerDisplayStatus.Absent -> PlayerDisplayStatus.DEFAULT_PLAYER_ASPECT
+    }
+
+    // The GM's own card, for a secret relation. It exists on this preview alone, so it is kept
+    // here rather than in the shared state, and it goes when the picture or the mode changes.
+    val measurer = rememberPanelMeasurer()
+    val fontFamily = FontFamily(Font(R.font.ma_shan_zheng))
+    var localCard by remember { mutableStateOf<RelationText?>(null) }
+    LaunchedEffect(state.scene.origin, state.scene.mode) { localCard = null }
+
+    // One tap, one decision. A public name or arrow goes to the shared state, so both screens show
+    // it. A secret one stays on this preview, faded. Anywhere else dismisses. Tapping another
+    // name switches straight away.
+    val onTap: (Offset, IntSize) -> Unit = { point, pixels ->
+        when (val relation = relationAt(point, pixels, state, measurer, fontFamily)) {
+            null -> {
+                localCard = null
+                onRelationCard(null)
+            }
+            else -> if (relation.secret) {
+                onRelationCard(null)
+                localCard = RelationText(relation, SECRET_FOOTER_ALPHA)
+            } else {
+                localCard = null
+                onRelationCard(relation)
+            }
+        }
     }
 
     // Centred because the preview is not always full width: in a wide, short pane it is the
@@ -136,6 +181,7 @@ fun PlayerPreviewPane(
                         enabled = frame is Frame.Picture,
                         onPanZoom = onPanZoom,
                         onReset = onResetViewport,
+                        onTap = onTap,
                     ),
             ) {
                 PresentationSurface(
@@ -145,6 +191,7 @@ fun PlayerPreviewPane(
                     timerStyle = timerStyle,
                     // The GM's own view: secret relations appear in the footer, faded.
                     gmPreview = true,
+                    localCard = localCard,
                 )
 
                 // A zoomed view can be mistaken for the whole picture at a glance, and then the
@@ -206,27 +253,72 @@ fun PlayerPreviewPane(
  * Each step is handed on as it happens, not accumulated here: the store applies it to the
  * viewport it holds *now*, so no step is lost when gestures outrun recomposition.
  */
+/**
+ * The relation under a tap, if any: a name in the footer, or an arrow in the graph. Null for
+ * anything else, including the character's own name, which is not a relation.
+ *
+ * Measured against the same geometry the overlay draws, so a tap lands where the GM sees the name.
+ */
+private fun relationAt(
+    point: Offset,
+    pixels: IntSize,
+    state: PresentationState,
+    measurer: TextMeasurer,
+    fontFamily: FontFamily,
+): Relation? {
+    val scale = pixels.width / VIRTUAL_WIDTH
+    if (scale <= 0f) return null
+    val virtualHeight = pixels.height / scale
+    val x = point.x / scale
+    val y = point.y / scale
+
+    val footer = state.scene.nameFooter(includeSecret = true)
+    if (footer != null) {
+        val hit = footerGeometry(footer, virtualHeight, measurer, fontFamily)
+            .items.firstOrNull { it.rect.contains(Offset(x, y)) }
+        if (hit != null) return hit.relation
+    }
+
+    if (state.scene.mode == SceneMode.Graph) {
+        val graph = state.scene.graph ?: return null
+        return graphEdgeAt(graph, x, y, virtualHeight)?.relation
+    }
+    return null
+}
+
+/**
+ * Pinch, drag, tap and double-tap, reported as fractions of this box.
+ *
+ * Each step is handed on as it happens, not accumulated here: the store applies it to the
+ * viewport it holds *now*, so no step is lost when gestures outrun recomposition. Taps are
+ * always on, because the footer and the graph are tappable whatever the picture is.
+ */
 @Composable
 private fun Modifier.pointer(
     enabled: Boolean,
     onPanZoom: (ViewportGesture) -> Unit,
     onReset: () -> Unit,
+    onTap: (Offset, IntSize) -> Unit,
 ): Modifier {
     // The detectors are started once and outlive recompositions, so they read the callbacks
     // through these rather than capturing whichever lambdas were current when they started.
     val panZoom by rememberUpdatedState(onPanZoom)
     val reset by rememberUpdatedState(onReset)
-
-    if (!enabled) return this
+    val tap by rememberUpdatedState(onTap)
+    val pannable by rememberUpdatedState(enabled)
 
     return this
-        // Two detectors side by side. A double-tap never moves past touch slop, so the
-        // transform detector never consumes it; a drag does, which cancels the tap.
+        // Taps and double-taps on their own detector. A drag moves past touch slop and so is not a
+        // tap; the transform detector takes the drags.
         .pointerInput(Unit) {
-            detectTapGestures(onDoubleTap = { reset() })
+            detectTapGestures(
+                onTap = { point -> tap(point, size) },
+                onDoubleTap = { reset() },
+            )
         }
         .pointerInput(Unit) {
             detectTransformGestures { centroid, pan, zoomChange, _ ->
+                if (!pannable) return@detectTransformGestures
                 val width = size.width.toFloat().coerceAtLeast(1f)
                 val height = size.height.toFloat().coerceAtLeast(1f)
                 panZoom(

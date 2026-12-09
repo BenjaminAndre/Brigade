@@ -229,6 +229,22 @@ class ContentRepository(
         return children(folder.id).filter { it.kind == ContentKind.Markdown }
     }
 
+    /**
+     * Every character's relations, by character name, for the relations graph.
+     *
+     * Read afresh on every call, like a note: the GM edits relations in Obsidian mid-session. A
+     * note with no relations is left out rather than listed empty.
+     */
+    suspend fun characterRelations(): Map<String, List<Relation>> {
+        val result = LinkedHashMap<String, List<Relation>>()
+        forEachFile { item, _ ->
+            if (item.kind != ContentKind.Markdown) return@forEachFile
+            val document = readNote(item) ?: return@forEachFile
+            if (document.relations.isNotEmpty()) result[document.name] = document.relations
+        }
+        return result
+    }
+
     suspend fun isAvailable(): Boolean = source.isAvailable()
 
     suspend fun invalidate() {

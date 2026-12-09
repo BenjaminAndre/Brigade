@@ -95,6 +95,11 @@ fun PresentationSurface(
      * the two windows, and it is decided by the caller, not by the window.
      */
     gmPreview: Boolean = false,
+    /**
+     * The GM's own card for a secret relation, faded. Only the preview has one; the players'
+     * surface is never given it.
+     */
+    localCard: RelationText? = null,
 ) {
     Box(
         modifier = modifier
@@ -106,9 +111,9 @@ fun PresentationSurface(
         if (transition == null) {
             // No transition configured or none running: exactly v0.1's render path, one
             // layer and no frame clock.
-            FrameLayer(state.frame(), model)
+            FrameLayer(state.frame(includeSecret = gmPreview), model)
         } else {
-            Dissolve(transition, state.frame(), model)
+            Dissolve(transition, state.frame(includeSecret = gmPreview), model)
         }
 
         // Composed AFTER the layers, so a scene change does not dissolve the timer away
@@ -122,11 +127,13 @@ fun PresentationSurface(
             }
         }
 
-        // The name of a presented note, in the bottom-right corner. Drawn last, so it is on top
-        // of the timer. Derived from the scene, so both windows show the same name at the same
-        // moment, and it is absent on INFO and on raw images.
-        state.scene.nameFooter(includeSecret = gmPreview)?.let { footer ->
-            NameLabel(footer, secretAlpha = SECRET_FOOTER_ALPHA, modifier = Modifier.matchParentSize())
+        // The footer and the text of a tapped relation, drawn last, so they are on top of the timer.
+        // A shared card is shown on both screens; the GM's own faded card, for a secret relation,
+        // is passed in by the preview alone. At most one card shows at a time.
+        val footer = state.scene.nameFooter(includeSecret = gmPreview)
+        val card = state.scene.relationCard?.let { RelationText(it) } ?: localCard
+        if (footer != null || card != null) {
+            FooterOverlay(footer, card, Modifier.matchParentSize())
         }
     }
 }
@@ -301,6 +308,9 @@ private fun FrameLayer(
                     drawInfoPanel(frame.panel, measurer)
                 }
             }
+
+            // The relations graph replaces the picture, as INFO does.
+            is Frame.Graph -> RelationGraphView(frame.graph, Modifier.fillMaxSize())
         }
     }
 }
@@ -334,5 +344,3 @@ private fun ScalingMode.toContentScale(): ContentScale = when (this) {
     ScalingMode.Native -> ContentScale.None
 }
 
-/** How faded the GM's preview draws secret relations in the footer. */
-private const val SECRET_FOOTER_ALPHA = 0.7f

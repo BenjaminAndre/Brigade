@@ -1,6 +1,7 @@
 package com.brigade.presentation
 
 import com.brigade.content.ContentId
+import com.brigade.content.RelationGraph
 
 /**
  * One still picture of the player surface, fully determined.
@@ -43,6 +44,13 @@ sealed interface Frame {
      * @param background optional image behind the panel; black when null.
      */
     data class Info(val panel: InfoPanel, val background: ContentId?) : Frame
+
+    /**
+     * The relations graph. Like INFO, it **replaces** the picture.
+     *
+     * Holds only what the players may see, unless the GM's preview asked for the secret edges.
+     */
+    data class Graph(val graph: RelationGraph) : Frame
 }
 
 /**
@@ -51,7 +59,12 @@ sealed interface Frame {
  * Replaces the old `effectiveVisual()`. Pure, so "one state, two renderers" stays a
  * property that can be unit-tested rather than a convention that has to be remembered.
  */
-fun PresentationState.frame(): Frame = when (scene.mode) {
+fun PresentationState.frame(includeSecret: Boolean = false): Frame = when (scene.mode) {
+    // The graph has no picture to fall back on, so with nothing to draw it is black.
+    SceneMode.Graph -> scene.graph?.let { graph ->
+        Frame.Graph(if (includeSecret) graph else graph.publicOnly())
+    } ?: Frame.Black
+
     // INFO is also the blank control. A campaign with nothing configured gets black, which
     // is exactly the "nothing specific, I am preparing" state a separate blank button used
     // to provide — so there is no separate button, and no blackout flag in the state.
