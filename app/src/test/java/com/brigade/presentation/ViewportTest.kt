@@ -35,6 +35,7 @@ class ViewportTest {
     fun `zoom is capped at the decode multiple, so it never goes soft`() {
         val zoomed = Viewport.FULL.applied(pinch(10f))
         assertEquals(Viewport.MAX_ZOOM, zoomed.zoom, eps)
+        assertEquals(4f, Viewport.MAX_ZOOM, eps)
     }
 
     @Test

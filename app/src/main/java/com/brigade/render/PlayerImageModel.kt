@@ -52,8 +52,8 @@ fun playerImageModel(
     // reveals detail rather than enlarging a display-sized bitmap. About four times the
     // memory per image — 33 MB at 1080p rather than 8 — and nothing at all for an image
     // already smaller than this, because Coil never upsamples on decode.
-    val decodeWidth = (widthPx * Viewport.MAX_ZOOM).roundToInt().coerceAtLeast(1)
-    val decodeHeight = (heightPx * Viewport.MAX_ZOOM).roundToInt().coerceAtLeast(1)
+    val decodeWidth = (widthPx * Viewport.DECODE_ZOOM).roundToInt().coerceAtLeast(1)
+    val decodeHeight = (heightPx * Viewport.DECODE_ZOOM).roundToInt().coerceAtLeast(1)
 
     return PlayerImageModel { id ->
         ImageRequest.Builder(context)

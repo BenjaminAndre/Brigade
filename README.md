@@ -63,8 +63,8 @@ https://github.com/user-attachments/assets/caa28161-16bc-4219-b9c4-7d64ca203d6f
 - Pinch the preview to zoom, drag to pan — the player display follows. *Look here*, without
   pointing across the table.
 - Double-tap for the whole picture again.
-- Up to 2×, and genuinely sharp all the way: images are decoded at twice the display's
-  resolution.
+- Up to 4×. Up to 2× the picture is sharp, since images are decoded at twice the display's
+  resolution; beyond that it is magnified, to point the players' eye at a corner.
 - Every slot comes up whole; INFO and back keeps the zoom. The preview shows `× 1,6` while
   zoomed so a corner is never mistaken for the whole map.
 

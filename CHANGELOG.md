@@ -8,6 +8,12 @@ coarser than what follows.
 
 ---
 
+## 0.13.2 — Deeper zoom
+
+- The pinch now goes up to 4× (was 2×). Up to 2× the picture is sharp, as before; beyond that it
+  is magnified, to point the players' eye at a corner. Memory is unchanged, because the decode
+  stays at 2× the display.
+
 ## 0.13.1 — Relation text
 
 - Tapping a name in the footer shows that relation's text just above the footer, on both screens.

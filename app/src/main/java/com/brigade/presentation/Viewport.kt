@@ -58,13 +58,19 @@ data class Viewport(
         val FULL = Viewport()
 
         /**
-         * How far in the GM can go.
+         * How far in the GM can go, for directing the players' eye to a corner.
          *
-         * Tied to the decode: images are decoded at this multiple of the player display's
-         * resolution (see `playerImageModel`), so every zoom up to here still has a source
-         * pixel for each screen pixel. Raising this without the decode buys only blur.
+         * Past [DECODE_ZOOM] the picture is magnified rather than sharpened: the decode stops at
+         * that point, so further zoom costs no memory and adds no detail. That is what a 1080p
+         * picture on a 1080p screen needs, and it is the choice made here.
          */
-        const val MAX_ZOOM = 2f
+        const val MAX_ZOOM = 4f
+
+        /**
+         * How far the decode goes, as a multiple of the player display's resolution (see
+         * `playerImageModel`). Zoom up to here is sharp; beyond it, soft.
+         */
+        const val DECODE_ZOOM = 2f
     }
 }
 
