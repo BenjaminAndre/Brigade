@@ -839,7 +839,7 @@ The **blank** state of the player display is pure black — never a localised "n
 
 **Campaign info (§22.1) is the one text the player surface renders.** It is campaign content, not application text: Brigade never translates it (§21.3), and the only strings Brigade generates for it are locale-formatted dates.
 
-*Since v0.11* there is a second: the **name of a presented note**, in the bottom-right corner, when the campaign sets `name_label: true`. It is the note's filename, which is campaign content, drawn in a brush face. It is the only part of the GM's note bar that reaches the players, and only the name: the date, element and faction stay on the GM screen (§23.2).
+*Since v0.12* there is a second: the **footer of a presented note**, in the bottom-right corner, always on (no configuration). It is the note's filename, which is campaign content, drawn in a brush face. It is the only part of the GM's note bar that reaches the players, and only the name: the date, element and faction stay on the GM screen (§23.2).
 
 A date produced by `java.time` and a `Locale` is **not** a string literal and needs no string resource — §21.1's rule is about text Brigade authors, not text it formats.
 

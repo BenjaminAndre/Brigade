@@ -22,4 +22,6 @@ data class NoteDocument(
     val imageLinks: List<String> = emptyList(),
     /** The note's entries as an oracle table — see [Oracle.entries]. */
     val listItems: List<String> = emptyList(),
+    /** What this character feels towards others, visible and secret — see [Relations]. */
+    val relations: List<Relation> = emptyList(),
 )

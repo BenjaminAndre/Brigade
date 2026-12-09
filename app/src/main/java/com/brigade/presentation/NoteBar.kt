@@ -1,5 +1,6 @@
 package com.brigade.presentation
 
+import com.brigade.content.Relation
 import com.brigade.content.NoteDocument
 import java.text.Normalizer
 import java.util.Locale
@@ -60,6 +61,11 @@ data class NoteBar(
      */
     val elementRaw: String? = null,
     val faction: String? = null,
+    /**
+     * This character's relations, visible and secret, in the order written. The footer draws
+     * from it, and the player side sees only the visible ones — see [Scene.nameFooter].
+     */
+    val relations: List<Relation> = emptyList(),
 ) {
     companion object {
         /**
@@ -75,6 +81,7 @@ data class NoteBar(
                 element = element,
                 elementRaw = document.element?.trim()?.takeIf { element == null && it.isNotEmpty() },
                 faction = document.faction?.trim()?.takeIf { it.isNotEmpty() },
+                relations = document.relations,
             )
         }
     }

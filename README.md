@@ -162,10 +162,6 @@ Tout ce qui suit l'en-tête est à toi. Brigade ne le lit pas.
 - **`show_lunar_state`** — draws the moon in its phase for `date`.
 - **`background`** — an image behind the panel, relative to the campaign root.
 - **`timer`** — `incense`, `neon` or `blood`. No key, or an unknown name, keeps the incense stick.
-- **`name_label`** — `true` shows the name of a presented note in the bottom-right corner of
-  the players' screen, in a brush face. Off by default. Only the name: the date, element and
-  faction stay on your screen.
-
 Re-read when the folder is opened, when Brigade returns to the foreground, on **Actualiser**,
 and on every INFO press. A missing or malformed file is normal and simply means the defaults
 apply.
@@ -191,6 +187,29 @@ Le magistrat sait qu'elle ment.
 - **`faction`** — shown in its own colour.
 - **Date** in the bar is the campaign's, from `Campagne.md`, not per-note.
 - Keys are English; values are yours and are never translated.
+
+### Relations
+
+Write what this character feels towards others, one line each, in a `### Relations` section:
+
+```markdown
+### Relations
+
+* Ling Fei (Amitié+): Amitié
+* Hu Bao (Redevable++): vieille amitié, dette vitale
+
+### Relations inconnues / secrètes
+
+* Qin Hui (Ressentiment): il ne le sait pas encore
+```
+
+- The line reads "this character feels *tag* towards the name": always from the note's character.
+- Tags: Amitié (purple), Redevable (pink), Rivalité (cyan), Méfiance (grey), Allégeance (blue),
+  Ressentiment (red), Famille (sand, the default when no tag is written).
+- `+` makes the relation bold, `++` bold and underlined. The text after the colon never appears
+  on the screen.
+- The footer in the bottom-right corner shows these to the players, in their colours, with the
+  character's own name last in white. Secret relations appear only on your preview, faded.
 
 ## Dates before 1582 are Julian
 

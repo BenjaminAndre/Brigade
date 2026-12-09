@@ -555,8 +555,6 @@ class AppGraph(private val app: Application) {
         _campaignConfig.value = config
         _transitionSpec.value = TransitionSpec.byName(config.transition)
         _timerStyle.value = TimerStyle.byName(config.timer)
-        // Before the INFO early return below, so it applies to every campaign, INFO or not.
-        presentation.setNameLabels(config.nameLabel)
 
         val info = config.info
         if (info == null || info.isEmpty) {

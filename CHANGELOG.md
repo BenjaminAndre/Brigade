@@ -8,6 +8,22 @@ coarser than what follows.
 
 ---
 
+## 0.12.0 — Relations footer
+
+The footer in the bottom-right corner now shows the presented character's relations.
+
+- A note's `### Relations` section is read: `* Name (Tag+): text`. The line means this
+  character feels *tag* towards the name, and the text after the colon never appears on screen.
+- Tags have fixed colours: Amitié purple, Redevable pink, Rivalité cyan, Méfiance grey,
+  Allégeance blue, Ressentiment red, Famille sand (the default). `+` is bold, `++` bold and
+  underlined.
+- The footer draws the other characters' names in those colours, then the character's own name
+  last, in white, bottom right.
+- `### Relations inconnues / secrètes` is secret. It appears only on the GM's preview, faded. The
+  players' footer is built without it, so it cannot be drawn there by mistake.
+- The footer is always on for a presented note. The `name_label` key is gone, so setting it does
+  nothing now.
+
 ## 0.11.1
 
 - The name label's text is 1.5 times larger (52 to 78). Its padding and margins are unchanged,

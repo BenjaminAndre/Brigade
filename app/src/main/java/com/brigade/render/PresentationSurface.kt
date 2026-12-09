@@ -89,6 +89,12 @@ fun PresentationSurface(
      * same timer; the preview and the player window must never differ in look.
      */
     timerStyle: TimerStyle = TimerStyle.Incense,
+    /**
+     * True only on the GM's preview: the footer then also carries the secret relations, faded.
+     * The players' surface is never given them, so this is the one deliberate difference between
+     * the two windows, and it is decided by the caller, not by the window.
+     */
+    gmPreview: Boolean = false,
 ) {
     Box(
         modifier = modifier
@@ -119,8 +125,8 @@ fun PresentationSurface(
         // The name of a presented note, in the bottom-right corner. Drawn last, so it is on top
         // of the timer. Derived from the scene, so both windows show the same name at the same
         // moment, and it is absent on INFO and on raw images.
-        state.scene.nameLabel()?.let { name ->
-            NameLabel(name, Modifier.matchParentSize())
+        state.scene.nameFooter(includeSecret = gmPreview)?.let { footer ->
+            NameLabel(footer, secretAlpha = SECRET_FOOTER_ALPHA, modifier = Modifier.matchParentSize())
         }
     }
 }
@@ -327,3 +333,6 @@ private fun ScalingMode.toContentScale(): ContentScale = when (this) {
     ScalingMode.Fill -> ContentScale.Crop
     ScalingMode.Native -> ContentScale.None
 }
+
+/** How faded the GM's preview draws secret relations in the footer. */
+private const val SECRET_FOOTER_ALPHA = 0.7f

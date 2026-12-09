@@ -143,6 +143,8 @@ fun PlayerPreviewPane(
                     modifier = Modifier.matchParentSize(),
                     model = model,
                     timerStyle = timerStyle,
+                    // The GM's own view: secret relations appear in the footer, faded.
+                    gmPreview = true,
                 )
 
                 // A zoomed view can be mistaken for the whole picture at a glance, and then the

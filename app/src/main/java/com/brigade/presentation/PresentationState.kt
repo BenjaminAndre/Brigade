@@ -1,6 +1,7 @@
 package com.brigade.presentation
 
 import com.brigade.content.ContentId
+import com.brigade.content.Relation
 import com.brigade.content.ContentPath
 
 /**
@@ -91,23 +92,38 @@ data class Scene(
      */
     val origin: ContentPath? = null,
 
-    /**
-     * Whether a presented note's name is drawn on the players' screen. Set from the campaign's
-     * `name_label:` key; off unless the campaign asks for it.
-     */
-    val nameLabels: Boolean = false,
 ) {
     /**
-     * The name the players see in the bottom-right corner, or null when none is shown.
+     * The footer in the bottom-right corner, or null when no note is up.
      *
-     * Only a note's name, and only while the note itself is up: INFO covers the picture, and a
-     * raw image has no note to name. This is the one deliberate exception to the rule that the
-     * GM's note bar never reaches the players — a name is campaign content, the filename, not
-     * the bar's date, element or faction. [note] itself still never reaches the frame.
+     * Only a note is named, and only while it is the picture: INFO covers the picture, and a raw
+     * image has no note behind it. Its character's name is the last item, always white. Before
+     * it come the character's relations to others, in the colour of their tag.
+     *
+     * The footer is the one deliberate exception to the GM bar staying on the GM side. It draws
+     * only campaign content: names and the relations written in the note. The date, element and
+     * faction stay on the GM bar, and [note] still never reaches the frame.
+     *
+     * Secret relations are included only when [includeSecret] is set, which only the GM's preview
+     * does. The players' surface is given a footer that never contains them, so they cannot be
+     * drawn there by mistake.
      */
-    fun nameLabel(): String? =
-        note?.name?.takeIf { nameLabels && mode == SceneMode.Visual }
+    fun nameFooter(includeSecret: Boolean = false): NameFooter? {
+        val bar = note?.takeIf { mode == SceneMode.Visual } ?: return null
+        return NameFooter(
+            name = bar.name,
+            public = bar.relations.filterNot { it.secret },
+            secret = if (includeSecret) bar.relations.filter { it.secret } else emptyList(),
+        )
+    }
 }
+
+/** What the footer draws: the character, then their relations to others. */
+data class NameFooter(
+    val name: String,
+    val public: List<Relation>,
+    val secret: List<Relation>,
+)
 
 /**
  * The single source of truth for what the players can see.

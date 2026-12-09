@@ -7,6 +7,7 @@ import com.brigade.content.Markdown
 import com.brigade.content.NoteDocument
 import com.brigade.content.NoteSource
 import com.brigade.content.Oracle
+import com.brigade.content.Relations
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -57,6 +58,7 @@ class NoteReader(
                 faction = properties[KEY_FACTION],
                 imageLinks = Markdown.imageLinks(text),
                 listItems = Oracle.entries(text),
+                relations = Relations.parse(text),
             )
         }
 
