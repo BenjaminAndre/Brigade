@@ -8,6 +8,10 @@ coarser than what follows.
 
 ---
 
+## 0.14.1
+
+- Fixed a build failure: two imports for the layout modifiers were wrong.
+
 ## 0.14.0 — Relations flip
 
 - The relations graph shows one character and everyone connected to them by an arrow, in either
