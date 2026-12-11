@@ -235,14 +235,38 @@ class ContentRepository(
      * Read afresh on every call, like a note: the GM edits relations in Obsidian mid-session. A
      * note with no relations is left out rather than listed empty.
      */
-    suspend fun characterRelations(): Map<String, List<Relation>> {
-        val result = LinkedHashMap<String, List<Relation>>()
-        forEachFile { item, _ ->
+    suspend fun characterRelations(): Map<String, CharacterNote> {
+        val result = LinkedHashMap<String, CharacterNote>()
+        forEachFile { item, folder ->
             if (item.kind != ContentKind.Markdown) return@forEachFile
             val document = readNote(item) ?: return@forEachFile
-            if (document.relations.isNotEmpty()) result[document.name] = document.relations
+            val portrait = firstImage(document, folder)?.id ?: defaultPortraitFor(folder)
+            result[document.name] = CharacterNote(
+                name = document.name,
+                path = ContentPath.of(folder.segments + item.displayName),
+                portrait = portrait,
+                relations = document.relations,
+            )
         }
         return result
+    }
+
+    /**
+     * The portrait a character falls back to when their note links none: a `default_portrait.jpg`
+     * in their folder, or the nearest one above it, up to the campaign root.
+     *
+     * So each folder can have its own — one for PNJs, another for PJs, or one per creature type.
+     */
+    suspend fun defaultPortraitFor(folder: ContentPath): ContentId? {
+        val segments = folder.segments
+        for (depth in segments.size downTo 0) {
+            val prefix = ContentPath.of(segments.take(depth))
+            for (name in DEFAULT_PORTRAITS) {
+                val candidate = resolve(ContentPath.of(prefix.segments + name))
+                if (candidate?.kind == ContentKind.Image) return candidate.id
+            }
+        }
+        return null
     }
 
     suspend fun isAvailable(): Boolean = source.isAvailable()
@@ -257,6 +281,9 @@ class ContentRepository(
 
     private companion object {
         val IMAGE_EXTENSIONS = listOf("png", "jpg", "jpeg", "webp")
+
+        /** The file names a folder can use for its fallback portrait, in order of preference. */
+        val DEFAULT_PORTRAITS = listOf("default_portrait.jpg", "default_portrait.png")
 
         fun String.isRemote(): Boolean =
             startsWith("http://", ignoreCase = true) ||

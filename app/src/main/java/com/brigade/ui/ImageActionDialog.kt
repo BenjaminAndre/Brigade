@@ -23,7 +23,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.brigade.R
 import com.brigade.content.ContentItem
-import com.brigade.content.ContentKind
 import com.brigade.presentation.SlotBankState
 import com.brigade.presentation.SlotContent
 import com.brigade.presentation.SlotId
@@ -40,7 +39,6 @@ fun ImageActionDialog(
     item: ContentItem,
     bank: SlotBankState,
     onShowNow: () -> Unit,
-    onShowRelations: () -> Unit,
     onAssign: (SlotId) -> Unit,
     onHistory: () -> Unit,
     onDismiss: () -> Unit,
@@ -72,16 +70,6 @@ fun ImageActionDialog(
                     Text(stringResource(R.string.action_show))
                 }
 
-                // A character's relations, drawn as the whole web centred on them. Only notes have
-                // relations; an image has none.
-                if (item.kind == ContentKind.Markdown) {
-                    OutlinedButton(
-                        onClick = onShowRelations,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(stringResource(R.string.action_relations))
-                    }
-                }
 
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 

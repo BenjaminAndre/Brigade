@@ -1,5 +1,7 @@
 package com.brigade.render
 
+import com.brigade.content.CharacterNote
+import com.brigade.content.ContentPath
 import com.brigade.content.Relation
 import com.brigade.content.RelationGraph
 import com.brigade.content.RelationTag
@@ -10,7 +12,11 @@ import org.junit.Test
 class GraphEdgeHitTest {
 
     private val relation = Relation("Hu Bao", RelationTag.Redevable, weight = 0, text = "dette", secret = false)
-    private val graph = RelationGraph.build("Ling Fei", mapOf("Ling Fei" to listOf(relation)))
+    private val graph = RelationGraph.build(
+        "Ling Fei",
+        mapOf("Ling Fei" to CharacterNote("Ling Fei", ContentPath("PNJs/Ling Fei.md"), null, listOf(relation))),
+        fallback = null,
+    )
 
     /** With one other character, it sits at twelve o'clock: the arrow runs straight up from the centre. */
     @Test

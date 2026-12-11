@@ -310,7 +310,7 @@ private fun FrameLayer(
             }
 
             // The relations graph replaces the picture, as INFO does.
-            is Frame.Graph -> RelationGraphView(frame.graph, Modifier.fillMaxSize())
+            is Frame.Graph -> RelationGraphView(frame.graph, frame.background, model, Modifier.fillMaxSize())
         }
     }
 }

@@ -1,5 +1,7 @@
 package com.brigade.ui
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.aspectRatio
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -8,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -29,7 +32,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -49,6 +55,7 @@ import com.brigade.render.RelationText
 import com.brigade.render.SECRET_FOOTER_ALPHA
 import com.brigade.render.VIRTUAL_WIDTH
 import com.brigade.render.footerGeometry
+import com.brigade.render.graphNodeAt
 import com.brigade.render.graphEdgeAt
 import com.brigade.render.rememberPanelMeasurer
 import com.brigade.ui.theme.ImageCaptionScrim
@@ -104,6 +111,10 @@ fun PlayerPreviewPane(
     timerStyle: TimerStyle,
     /** Shows or clears a public relation's text on both screens. Null clears it. */
     onRelationCard: (Relation?) -> Unit,
+    /** Flips the presented note to its relations (true), or the graph back to its note (false). */
+    onFlip: (Boolean) -> Unit,
+    /** Re-centres the graph on the character named. */
+    onHop: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val aspect = when (status) {
@@ -122,17 +133,39 @@ fun PlayerPreviewPane(
     // it. A secret one stays on this preview, faded. Anywhere else dismisses. Tapping another
     // name switches straight away.
     val onTap: (Offset, IntSize) -> Unit = { point, pixels ->
-        when (val relation = relationAt(point, pixels, state, measurer, fontFamily)) {
-            null -> {
+        val cornerSize = pixels.height * DOG_EAR_FRACTION
+        val inDogEar = point.x > pixels.width - cornerSize && point.y < cornerSize
+        val graphNode = state.scene.graph
+            ?.takeIf { state.scene.mode == SceneMode.Graph }
+            ?.let { graphNodeAt(it, point.x, point.y, pixels.width.toFloat(), pixels.height.toFloat()) }
+        val canFlip = state.scene.note != null || state.scene.mode == SceneMode.Graph
+
+        when {
+            // The dog-ear is the admin flip: to the relations from a note, and back to the note from
+            // the graph. Only the GM's preview has one, so a tap there never reaches the players.
+            inDogEar -> if (canFlip) {
                 localCard = null
                 onRelationCard(null)
+                onFlip(state.scene.mode != SceneMode.Graph)
             }
-            else -> if (relation.secret) {
-                onRelationCard(null)
-                localCard = RelationText(relation, SECRET_FOOTER_ALPHA)
-            } else {
+            // A circle on the graph re-centres it on that character.
+            graphNode != null -> {
                 localCard = null
-                onRelationCard(relation)
+                onRelationCard(null)
+                onHop(graphNode)
+            }
+            else -> when (val relation = relationAt(point, pixels, state, measurer, fontFamily)) {
+                null -> {
+                    localCard = null
+                    onRelationCard(null)
+                }
+                else -> if (relation.secret) {
+                    onRelationCard(null)
+                    localCard = RelationText(relation, SECRET_FOOTER_ALPHA)
+                } else {
+                    localCard = null
+                    onRelationCard(relation)
+                }
             }
         }
     }
@@ -194,6 +227,16 @@ fun PlayerPreviewPane(
                     localCard = localCard,
                 )
 
+                // The dog-ear: an admin control, so it sits at 70% opacity.
+                if (state.scene.note != null || state.scene.mode == SceneMode.Graph) {
+                    DogEar(
+                        Modifier
+                            .align(Alignment.TopEnd)
+                            .fillMaxHeight(DOG_EAR_FRACTION)
+                            .aspectRatio(1f),
+                    )
+                }
+
                 // A zoomed view can be mistaken for the whole picture at a glance, and then the
                 // GM describes a room the players cannot see. Bottom-left because the banner
                 // takes the top and the incense stick burns down the right.
@@ -219,6 +262,7 @@ fun PlayerPreviewPane(
                         color = MaterialTheme.colorScheme.onError,
                         modifier = Modifier
                             .align(Alignment.TopCenter)
+                            .alpha(ADMIN_ALPHA)
                             .padding(8.dp)
                             .clip(RoundedCornerShape(4.dp))
                             .background(MaterialTheme.colorScheme.error)
@@ -332,4 +376,36 @@ private fun Modifier.pointer(
                 )
             }
         }
+}
+
+/** The dog-ear's size, as a fraction of the preview's height. */
+private const val DOG_EAR_FRACTION = 0.12f
+
+/**
+ * The opacity of admin-only elements on the preview: the dog-ear and the "No player screen"
+ * label. Anything at this opacity is for the GM, and never reaches the players.
+ */
+private const val ADMIN_ALPHA = 0.7f
+
+/** A folded corner, top right. A flip control, never a picture element. */
+@Composable
+private fun DogEar(modifier: Modifier) {
+    Canvas(modifier.alpha(ADMIN_ALPHA)) {
+        val w = size.width
+        val h = size.height
+        val paper = Path().apply {
+            moveTo(w * 0.4f, 0f)
+            lineTo(w, 0f)
+            lineTo(w, h * 0.6f)
+            close()
+        }
+        val fold = Path().apply {
+            moveTo(w * 0.4f, 0f)
+            lineTo(w, h * 0.6f)
+            lineTo(w * 0.4f, h * 0.6f)
+            close()
+        }
+        drawPath(paper, Color(0xFFEEE3CF))
+        drawPath(fold, Color(0xFFC2A16B))
+    }
 }

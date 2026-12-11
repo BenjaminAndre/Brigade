@@ -39,6 +39,7 @@ import com.brigade.presentation.SlotId
 import com.brigade.presentation.SnapshotStore
 import com.brigade.presentation.TimerStyle
 import com.brigade.presentation.TransitionSpec
+import com.brigade.content.CharacterNote
 import com.brigade.content.RelationGraph
 import com.brigade.presentation.ViewportGesture
 import com.brigade.presentation.toSnapshot
@@ -292,6 +293,7 @@ class AppGraph(private val app: Application) {
             allowPrefixMatch = true,
         )
         seancePictures.clear()
+        characters = null
 
         // A panel left open by a Brigade killed mid-session ends at its last heartbeat,
         // before the new recorder writes anything after it.
@@ -358,18 +360,47 @@ class AppGraph(private val app: Application) {
     /** Shows a public relation's text on both screens, or clears it. Secret ones never come here. */
     fun showRelationCard(relation: com.brigade.content.Relation?) = presentation.showRelationCard(relation)
 
-    /**
-     * Shows the whole relations graph, centred on [item]'s character — a third mode, like INFO.
-     *
-     * Built from every character's relations at the moment it is asked for, so an edit in
-     * Obsidian is in the next graph.
-     */
-    fun showRelations(item: ContentItem) {
+    // ---- Relations graph ----------------------------------------------------------
+    //
+    // Every character's relations, read once and kept until *Actualiser*. The graph is then built
+    // from that, so tapping a neighbour re-centres without re-reading the campaign.
+
+    private var characters: Map<String, CharacterNote>? = null
+
+    private suspend fun charactersOf(repository: ContentRepository): Map<String, CharacterNote> =
+        characters ?: repository.characterRelations().also { characters = it }
+
+    /** Flips the presented note to its relations graph, centred on that character. */
+    fun showRelationsOfNote() {
         appScope.launch {
             val repository = _repository.value ?: return@launch
-            val notes = runCatching { repository.characterRelations() }.getOrElse { return@launch }
-            val centre = item.displayName.substringBeforeLast('.')
-            presentation.showGraph(RelationGraph.build(centre, notes))
+            val name = presentation.state.value.scene.note?.name ?: return@launch
+            showGraphOf(repository, name)
+        }
+    }
+
+    /** Re-centres the graph on [name], a neighbour the GM tapped. */
+    fun hopTo(name: String) {
+        appScope.launch {
+            val repository = _repository.value ?: return@launch
+            showGraphOf(repository, name)
+        }
+    }
+
+    private suspend fun showGraphOf(repository: ContentRepository, centre: String) {
+        val all = runCatching { charactersOf(repository) }.getOrElse { return }
+        val fallback = repository.defaultPortraitFor(ContentPath(""))
+        presentation.showGraph(RelationGraph.build(centre, all, fallback))
+    }
+
+    /** Flips the graph back to the note of the character it is centred on. */
+    fun showCentreNote() {
+        appScope.launch {
+            val repository = _repository.value ?: return@launch
+            val graph = presentation.state.value.scene.graph ?: return@launch
+            val path = graph.nodes.firstOrNull { it.name == graph.centre }?.path ?: return@launch
+            val item = repository.resolve(path) ?: return@launch
+            present(presentableFor(item, path.parent), fromSlot = null, origin = path)
         }
     }
 
@@ -539,6 +570,7 @@ class AppGraph(private val app: Application) {
         appScope.launch { reloadCampaignConfig() }
         // A note edited in Obsidian may now present a different picture on the Séances screen.
         seancePictures.clear()
+        characters = null
     }
 
     // ---- Timer -------------------------------------------------------------------

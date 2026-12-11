@@ -1,6 +1,7 @@
 package com.brigade.presentation
 
 import com.brigade.content.ContentId
+import com.brigade.content.CharacterNote
 import com.brigade.content.ContentPath
 import com.brigade.content.Relation
 import com.brigade.content.RelationGraph
@@ -18,7 +19,11 @@ class GraphModeTest {
 
     private val secret = Relation("Qin Hui", RelationTag.Ressentiment, 0, "", secret = true)
     private val public = Relation("Ling Fei", RelationTag.Amitie, 1, "", secret = false)
-    private val graph = RelationGraph.build("Yue Fei", mapOf("Yue Fei" to listOf(public, secret)))
+    private val graph = RelationGraph.build(
+        "Yue Fei",
+        mapOf("Yue Fei" to CharacterNote("Yue Fei", ContentPath("PNJs/Yue Fei.md"), null, listOf(public, secret))),
+        fallback = null,
+    )
 
     /** The players receive the public graph; only the GM's preview asks for the secret edges. */
     @Test

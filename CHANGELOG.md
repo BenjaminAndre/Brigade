@@ -8,6 +8,21 @@ coarser than what follows.
 
 ---
 
+## 0.14.0 — Relations flip
+
+- The relations graph shows one character and everyone connected to them by an arrow, in either
+  direction. Tapping a neighbour re-centres the graph on them.
+- Each neighbour is a portrait in a circle, an eighth of the screen high, with the name under it.
+  A neighbour with no picture is a plain circle.
+- A character's portrait falls back to `default_portrait.jpg` in their folder, or the nearest folder
+  above, up to the campaign root. So each folder can have its own.
+- The graph sits over the campaign's info background.
+- The dog-ear on a note's portrait flips it to the relations, and flips the graph back to the note of
+  the character it is centred on. It is an admin control, at 70% opacity, like the "No player screen"
+  label.
+- The Relations button in the item menu is gone.
+- Markup is removed from names and relation text: `[[ ]]`, `**`, `__`, `*` and `_` around words.
+
 ## 0.13.5
 
 - Fixed a build failure: the overlay width was declared in three places. It is now declared once.

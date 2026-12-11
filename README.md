@@ -212,8 +212,8 @@ Write what this character feels towards others, one line each, in a `### Relatio
   character's own name last in white. Secret relations appear only on your preview, faded.
 - Tap a name in the footer, or an arrow on the graph, to read the relation's text. Both screens
   show it; a secret relation's text is on your preview only. Tap anywhere else to clear it.
-- **Relations** in a character's item menu shows the whole relations graph on the players' screen,
-  centred on that character.
+- The dog-ear on a note's portrait (top right, admin only) flips it to the character's relations.
+  Each neighbour is a portrait; tap one to re-centre on them. Flip back for the portrait again.
 
 ## Dates before 1582 are Julian
 

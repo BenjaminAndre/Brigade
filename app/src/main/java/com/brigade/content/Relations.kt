@@ -116,9 +116,9 @@ object Relations {
 
     private fun parseItem(item: String, secret: Boolean): Relation? {
         val match = LINE.find(item) ?: return null
-        val target = match.groupValues[1].trim().takeIf { it.isNotEmpty() } ?: return null
+        val target = plain(match.groupValues[1]).takeIf { it.isNotEmpty() } ?: return null
         val bracket = match.groupValues[2].trim()
-        val text = match.groupValues[3].trim()
+        val text = plain(match.groupValues[3])
 
         val weight = when {
             bracket.endsWith("++") -> 2
@@ -131,3 +131,21 @@ object Relations {
         return Relation(target = target, tag = tag, weight = weight, text = text, secret = secret)
     }
 }
+
+/**
+ * Strips the markup a name or a sentence was written with, so it shows as its words.
+ *
+ * `[[Ling Hui]]` and `[[PNJs/Ling Hui|Ling Hui]]` read as the link's text; `**bold**`, `__bold__`,
+ * `*italic*` and `_italic_` read as their words. Only the markers go, never the words.
+ */
+internal fun plain(raw: String): String {
+    val withoutLinks = WIKILINK.replace(raw) { match ->
+        match.groupValues[2].ifEmpty { match.groupValues[1].substringAfterLast('/') }
+    }
+    return EMPHASIS.replace(withoutLinks) { match -> match.groupValues[2].ifEmpty { match.groupValues[4] } }.trim()
+}
+
+private val WIKILINK = Regex("""\[\[([^\]|]*)(?:\|([^\]]*))?]]""")
+
+/** Paired `**`, `__`, `*` or `_` around a run of text. Single markers need a word boundary, so a `_` inside a name is left alone. */
+private val EMPHASIS = Regex("""(\*\*|__)(.+?)\1|(?<![\p{L}\p{N}])([*_])(?=\S)(.+?)(?<=\S)\3(?![\p{L}\p{N}])""")

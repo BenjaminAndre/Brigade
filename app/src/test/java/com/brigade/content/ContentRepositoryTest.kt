@@ -185,4 +185,30 @@ class ContentRepositoryTest {
         assertEquals(2, afterTwo)
         assertEquals(4, reads)
     }
+
+    /** Each folder can have its own fallback portrait; a folder without one uses the nearest above. */
+    @Test
+    fun `a default portrait is found in the nearest folder above`() = runTest {
+        val pnj = ContentId("fake://pnj")
+        val rootDefault = ContentId("fake://root-default")
+        val pjs = ContentId("fake://pjs")
+        val repository = ContentRepository(
+            FakeContentSource(
+                rootId = root,
+                tree = mapOf(
+                    root to listOf(
+                        image("fake://root-default", "default_portrait.jpg", root.value),
+                        folder(personnages.value, "PNJs", root.value),
+                        folder(pjs.value, "PJs", root.value),
+                    ),
+                    personnages to listOf(image(pnj.value, "default_portrait.jpg", personnages.value)),
+                    pjs to listOf(),
+                ),
+            ),
+        )
+
+        assertEquals(pnj, repository.defaultPortraitFor(ContentPath("PNJs")))
+        assertEquals(rootDefault, repository.defaultPortraitFor(ContentPath("PJs")))
+        assertEquals(rootDefault, repository.defaultPortraitFor(ContentPath("")))
+    }
 }

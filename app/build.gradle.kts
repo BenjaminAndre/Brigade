@@ -20,8 +20,8 @@ android {
         // versionCode is derived: major * 10000 + minor * 100 + patch. It only has to
         // increase, and deriving it means it can never silently disagree with the name
         // someone is reading in Settings or on a release page.
-        versionCode = 1305
-        versionName = "0.13.5"
+        versionCode = 1400
+        versionName = "0.14.0"
     }
 
     signingConfigs {

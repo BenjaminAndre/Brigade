@@ -64,7 +64,6 @@ fun GmScreen(
     loadOracleEntries: suspend (ContentItem) -> List<String>,
     onEnterFolder: (ContentItem) -> Unit,
     onShowNow: (ContentItem) -> Unit,
-    onShowRelations: (ContentItem) -> Unit,
     onAssign: (SlotId, ContentItem) -> Unit,
     onRecall: (SlotId) -> Unit,
     onClearSlot: (SlotId) -> Unit,
@@ -75,6 +74,8 @@ fun GmScreen(
     onPanZoom: (ViewportGesture) -> Unit,
     onResetViewport: () -> Unit,
     onRelationCard: (com.brigade.content.Relation?) -> Unit,
+    onFlip: (Boolean) -> Unit,
+    onHop: (String) -> Unit,
     timerStyle: TimerStyle,
     modifier: Modifier = Modifier,
 ) {
@@ -182,6 +183,8 @@ fun GmScreen(
                         onPanZoom = onPanZoom,
                         onResetViewport = onResetViewport,
                         onRelationCard = onRelationCard,
+                        onFlip = onFlip,
+                        onHop = onHop,
                         timerStyle = timerStyle,
                         modifier = Modifier
                             .weight(0.38f)
@@ -212,6 +215,8 @@ fun GmScreen(
                         onPanZoom = onPanZoom,
                         onResetViewport = onResetViewport,
                         onRelationCard = onRelationCard,
+                        onFlip = onFlip,
+                        onHop = onHop,
                         timerStyle = timerStyle,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -272,10 +277,6 @@ fun GmScreen(
                 onShowNow(item)
                 pendingItem = null
             },
-            onShowRelations = {
-                onShowRelations(item)
-                pendingItem = null
-            },
             onAssign = { slot ->
                 onAssign(slot, item)
                 pendingItem = null
@@ -305,6 +306,8 @@ private fun PreviewWithNoteBar(
     onPanZoom: (ViewportGesture) -> Unit,
     onResetViewport: () -> Unit,
     onRelationCard: (com.brigade.content.Relation?) -> Unit,
+    onFlip: (Boolean) -> Unit,
+    onHop: (String) -> Unit,
     timerStyle: TimerStyle,
     modifier: Modifier = Modifier,
 ) {
@@ -319,6 +322,8 @@ private fun PreviewWithNoteBar(
             onPanZoom = onPanZoom,
             onResetViewport = onResetViewport,
             onRelationCard = onRelationCard,
+            onFlip = onFlip,
+            onHop = onHop,
             timerStyle = timerStyle,
             modifier = Modifier.fillMaxWidth(),
         )

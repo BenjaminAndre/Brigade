@@ -154,7 +154,6 @@ class GmActivity : ComponentActivity() {
                         },
                         onEnterFolder = gmViewModel::enter,
                         onShowNow = { item -> graph.showNow(item, browsing.folderPath) },
-                        onShowRelations = { item -> graph.showRelations(item) },
                         onAssign = { slot, item ->
                             graph.assignSlot(slot, item, browsing.folderNames)
                         },
@@ -167,6 +166,8 @@ class GmActivity : ComponentActivity() {
                         onPanZoom = graph::panZoom,
                         onResetViewport = graph::resetViewport,
                         onRelationCard = { relation -> graph.showRelationCard(relation) },
+                        onFlip = { toRelations -> if (toRelations) graph.showRelationsOfNote() else graph.showCentreNote() },
+                        onHop = graph::hopTo,
                         timerStyle = timerStyle,
                         modifier = Modifier
                             .fillMaxSize()

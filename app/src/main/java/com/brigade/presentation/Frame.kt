@@ -50,7 +50,7 @@ sealed interface Frame {
      *
      * Holds only what the players may see, unless the GM's preview asked for the secret edges.
      */
-    data class Graph(val graph: RelationGraph) : Frame
+    data class Graph(val graph: RelationGraph, val background: ContentId?) : Frame
 }
 
 /**
@@ -62,7 +62,7 @@ sealed interface Frame {
 fun PresentationState.frame(includeSecret: Boolean = false): Frame = when (scene.mode) {
     // The graph has no picture to fall back on, so with nothing to draw it is black.
     SceneMode.Graph -> scene.graph?.let { graph ->
-        Frame.Graph(if (includeSecret) graph else graph.publicOnly())
+        Frame.Graph(if (includeSecret) graph else graph.publicOnly(), scene.infoBackground)
     } ?: Frame.Black
 
     // INFO is also the blank control. A campaign with nothing configured gets black, which
