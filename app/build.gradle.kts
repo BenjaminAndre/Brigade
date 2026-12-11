@@ -20,11 +20,31 @@ android {
         // versionCode is derived: major * 10000 + minor * 100 + patch. It only has to
         // increase, and deriving it means it can never silently disagree with the name
         // someone is reading in Settings or on a release page.
-        versionCode = 1302
-        versionName = "0.13.2"
+        versionCode = 1303
+        versionName = "0.13.3"
+    }
+
+    signingConfigs {
+        // One fixed key for CI, so each build installs over the last. The workflow supplies it from
+        // repository secrets; without them, as on a local machine, the default debug key is used.
+        create("ci") {
+            System.getenv("BRIGADE_KEYSTORE_PATH")?.let { path ->
+                storeFile = file(path)
+                storePassword = System.getenv("BRIGADE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("BRIGADE_KEY_ALIAS")
+                keyPassword = System.getenv("BRIGADE_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
+        debug {
+            signingConfig = if (System.getenv("BRIGADE_KEYSTORE_PATH") != null) {
+                signingConfigs.getByName("ci")
+            } else {
+                signingConfigs.getByName("debug")
+            }
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(

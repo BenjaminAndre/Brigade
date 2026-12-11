@@ -8,6 +8,15 @@ coarser than what follows.
 
 ---
 
+## 0.13.3 — Fixed signing key
+
+- CI signs the debug APK with one fixed key, kept in repository secrets, instead of a fresh key
+  each run. Each new build now installs over the last one.
+- **One-time step:** the build signed before this change cannot be updated in place. Uninstall
+  Brigade once, install the new build, and pick the campaign folder again. Your files are not
+  touched.
+- Local builds are unchanged.
+
 ## 0.13.2 — Deeper zoom
 
 - The pinch now goes up to 4× (was 2×). Up to 2× the picture is sharp, as before; beyond that it
