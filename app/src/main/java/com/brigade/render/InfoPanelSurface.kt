@@ -39,7 +39,6 @@ import kotlin.math.cos
  * measured result means the breaks are computed a single time and the two windows are
  * identical by construction rather than by hope.
  */
-private const val VIRTUAL_WIDTH = 1920f
 
 private const val PADDING = 130f
 private const val MOON_RADIUS = 78f

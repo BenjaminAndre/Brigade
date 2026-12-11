@@ -39,8 +39,6 @@ fun RelationGraphView(graph: RelationGraph, modifier: Modifier = Modifier) {
     Canvas(modifier) { drawRelationGraph(graph, measurer, fontFamily) }
 }
 
-/** The width every overlay is laid out at, so the two windows read at the same scale. */
-private const val VIRTUAL_WIDTH = 1920f
 
 private const val NODE_RADIUS = 14f
 private const val CENTRE_RADIUS = 22f

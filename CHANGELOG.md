@@ -8,6 +8,10 @@ coarser than what follows.
 
 ---
 
+## 0.13.5
+
+- Fixed a build failure: the overlay width was declared in three places. It is now declared once.
+
 ## 0.13.4
 
 - Fixed the workflow file, which GitHub rejected: the secret check now sits at job level.
