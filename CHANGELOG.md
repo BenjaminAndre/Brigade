@@ -8,6 +8,10 @@ coarser than what follows.
 
 ---
 
+## 0.14.2
+
+- Graph portraits are a fifth of the screen height across, up from an eighth.
+
 ## 0.14.1
 
 - Fixed a build failure: two imports for the layout modifiers were wrong.

@@ -39,7 +39,7 @@ import kotlin.math.roundToInt
  * The relations graph, drawn full-screen over the campaign's background, as the info panel is.
  *
  * The centre character is in the middle; everyone they are connected to by an arrow, in either
- * direction, is around them. Each is a portrait in a fixed circle, an eighth of the surface's
+ * direction, is around them. Each is a portrait in a fixed circle, a fifth of the surface's
  * height across, with the name underneath in the colour of the relation to them. A character with
  * no picture is a plain circle. Arrows run from the character who feels the relation to the other.
  * Secret arrows, which only the GM's preview ever receives, are dashed and faded.
@@ -79,8 +79,8 @@ fun RelationGraphView(
 /** The width every overlay is laid out at, so the two windows read at the same scale. */
 internal const val GRAPH_VIRTUAL_WIDTH = 1920f
 
-/** A portrait is one eighth of the surface's height across. */
-private const val NODE_HEIGHT_FRACTION = 8
+/** A portrait is one fifth of the surface's height across. */
+private const val NODE_HEIGHT_FRACTION = 5
 
 private const val LABEL_GAP = 10f
 private const val NAME_SIZE = 40f
