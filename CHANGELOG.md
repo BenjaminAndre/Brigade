@@ -8,6 +8,10 @@ coarser than what follows.
 
 ---
 
+## 0.13.4
+
+- Fixed the workflow file, which GitHub rejected: the secret check now sits at job level.
+
 ## 0.13.3 — Fixed signing key
 
 - CI signs the debug APK with one fixed key, kept in repository secrets, instead of a fresh key

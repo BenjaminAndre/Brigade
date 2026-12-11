@@ -20,6 +20,7 @@ jobs:
       BRIGADE_KEYSTORE_PASSWORD: ${{ secrets.BRIGADE_KEYSTORE_PASSWORD }}
       BRIGADE_KEY_ALIAS: ${{ secrets.BRIGADE_KEY_ALIAS }}
       BRIGADE_KEY_PASSWORD: ${{ secrets.BRIGADE_KEY_PASSWORD }}
+      BRIGADE_HAS_KEYSTORE: ${{ secrets.BRIGADE_KEYSTORE_BASE64 != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -43,7 +44,7 @@ jobs:
       # same key, so Android installs it over the last one instead of refusing it as a conflicting
       # package. Skipped when the secret is absent, falling back to the default debug key.
       - name: Restore the fixed signing key
-        if: ${{ secrets.BRIGADE_KEYSTORE_BASE64 != '' }}
+        if: env.BRIGADE_HAS_KEYSTORE == 'true'
         env:
           KEYSTORE_BASE64: ${{ secrets.BRIGADE_KEYSTORE_BASE64 }}
         run: |
